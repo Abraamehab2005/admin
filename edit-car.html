@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>تعديل عربية</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-gray-900 text-white">
+
+  <div class="max-w-2xl mx-auto p-8">
+    <h1 class="text-4xl font-bold text-center mb-10">تعديل العربية</h1>
+
+    <form id="editForm" class="bg-gray-800 p-10 rounded-2xl">
+      <input type="text" id="name" class="w-full p-4 mb-6 rounded-lg bg-gray-700 text-xl">
+      <input type="number" id="price" class="w-full p-4 mb-6 rounded-lg bg-gray-700 text-xl">
+      <input type="file" id="image" accept="image/*" class="w-full p-4 mb-6 rounded-lg bg-gray-700">
+      <div id="preview" class="mb-8">
+        <img id="currentImg" class="w-full h-96 object-cover rounded-lg"/>
+      </div>
+
+      <div class="flex gap-4">
+        <button type="submit" class="flex-1 bg-blue-600 hover:bg-blue-700 py-4 rounded-lg text-xl font-bold">
+          حفظ التعديلات
+        </button>
+        <a href="index.html" class="flex-1 bg-gray-600 py-4 rounded-lg text-center text-xl">
+          رجوع
+        </a>
+      </div>
+    </form>
+  </div>
+
+<script>
+  const urlParams = new URLSearchParams(window.location.search);
+  const carId = urlParams.get('id');
+  if (!carId) window.location.href = "index.html";
+
+  let cars = JSON.parse(localStorage.getItem("cars") || "[]");
+  const car = cars.find(c => c.id === carId);
+  if (!car) {
+    alert("العربية مش موجودة");
+    window.location.href = "index.html";
+  }
+
+  document.getElementById("name").value = car.name;
+  document.getElementById("price").value = car.price;
+  document.getElementById("currentImg").src = car.image || "https://via.placeholder.com/400";
+
+  document.getElementById("editForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+
+    const newName = document.getElementById("name").value;
+    const newPrice = document.getElementById("price").value;
+    const newImageFile = document.getElementById("image").files[0];
+
+    if (newImageFile) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        car.name = newName;
+        car.price = newPrice;
+        car.image = reader.result;
+        saveAndRedirect();
+      };
+      reader.readAsDataURL(newImageFile);
+    } else {
+      car.name = newName;
+      car.price = newPrice;
+      saveAndRedirect();
+    }
+
+    function saveAndRedirect() {
+      localStorage.setItem("cars", JSON.stringify(cars));
+      alert("تم التعديل بنجاح!");
+      window.location.href = "index.html";
+    }
+  });
+</script>
+</body>
+</html>
